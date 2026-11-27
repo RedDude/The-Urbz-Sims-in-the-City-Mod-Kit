@@ -234,6 +234,12 @@ Players choose mods on the PC (manager) and switch them on/off in the game (Opti
   row 7); a new touch in a reply (states 3, 5-7) anywhere but the arrows = the green tick; option "4 topics" (Mods page,
   R / L, 1 save byte): FRIENDLY STUFF on the tick, 4 normal topics. Proofs `better-chat` and new `better-chat-four`
   pass. Not checked: the option on the Mods page and in a save, melonDS.
+- **2026-11-27, Quiz Xizzles:** new mod `mods/quiz-xizzles` (owner: "for each question add a text explaining the
+  xizzle", inside the space under the answers). The highlighted answer's My Xizzles text, drawn under the answers
+  (Nemesis has a shorter line of ours). Facts: docs/systems.md "The Create-an-Urb questions". Proof `quiz-xizzles`
+  passes. Enabled in `mods.json`; `build/Urbz DX.nds` not rebuilt (another session was working on any-romance).
+  Not checked: female Urb, melonDS, the Mods page switch. The owner's list gave Genial Behavior with "Artsie" and
+  Night Owl with "Rich"; in the game, cash = Richies + Genial Behavior, rhymes = Artsies + Night Owl.
 - **Jonathan:** set up `sources.json`, run the gallery, pick furniture (and pets); test on the Thor.
 - Pet rough edges done 2026-10-07 (draw order, plain message boxes, saves without the mod, A near a townsperson: docs/dev/plan-phase10.md).
 - Pets test-play fixes 2026-10-09 (Jonathan: "perfect pets and npc-life", pets first; he chose all 9 fixes, a treat a

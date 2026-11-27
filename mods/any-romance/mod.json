@@ -1,9 +1,10 @@
 {
   "name": "any-romance",
   "title": "Any Romance",
-  "version": "1.0",
+  "version": "2.0",
   "author": "Urbz DX",
-  "description": "Flirt and Kiss can come up with anyone (possible), whatever your Sim's sex and theirs",
+  "description": "Choose who your Sim likes: boys, girls, all or none. Flirt and Kiss only come up with the people you like. Choose it in Create-a-Bod (a new row under Hair Color) or in the game: Options > Mods > Any Romance.",
   "toggle": true,
-  "default": true
+  "default": true,
+  "save_bytes": 1
 }

@@ -1,0 +1,52 @@
+{
+ "relocs": [
+  124,
+  252,
+  816,
+  820,
+  1268,
+  1408,
+  1444,
+  1480,
+  1908,
+  1916,
+  1920,
+  1924,
+  1928,
+  1932,
+  1968,
+  2048,
+  2060,
+  2064,
+  2068,
+  2072,
+  2156,
+  2160,
+  2164,
+  2168,
+  2172
+ ],
+ "symbols": {
+  "any_romance": 2176,
+  "ar_bonus_sex": 136,
+  "ar_cab_input": 892,
+  "ar_cab_row": 260,
+  "ar_cursor_update": 828,
+  "ar_flirt_sex": 0,
+  "ar_new_game": 1452,
+  "ar_new_look": 1424,
+  "draw_row": 356,
+  "mod_on_load": 1972,
+  "mod_on_page": 1488,
+  "mod_on_page.icons": 2052,
+  "mod_on_page.labels": 2060,
+  "mod_on_save": 1936,
+  "names": 2156,
+  "select_row": 1284
+ },
+ "bss": 0,
+ "sources": {
+  "main.c": "6b119488268675def293013dca423f4684a489d7",
+  "hooks.txt": "bffdc14e5a51605a700cb390c7b28462e2cbf948"
+ }
+}

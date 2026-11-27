@@ -1,0 +1,5 @@
+# Quiz Xizzles: draw the highlighted answer's Xizzle text after every question draw and every Up / Down.
+call quiz_draw_next    qx_draw      # a confirm: the next question
+call quiz_draw_back    qx_draw      # Back: the question before
+call quiz_draw_enter   qx_draw      # the questions fade in
+call quiz_cursor_call  qx_cursor    # Up / Down moved the highlight

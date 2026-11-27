@@ -1,0 +1,6 @@
+{
+  "name": "romance-probe",
+  "version": "1.0",
+  "description": "Test mod: on a poked request, runs the chat's topic picker many times for one person and counts Flirt and Kiss, then adds one relationship point and reads the result (proof any-romance)",
+  "toggle": false
+}

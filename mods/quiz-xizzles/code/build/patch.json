@@ -1,0 +1,18 @@
+{
+ "relocs": [
+  664,
+  672,
+  744
+ ],
+ "symbols": {
+  "quiz_xizzles": 784,
+  "qx_cursor": 680,
+  "qx_draw": 0,
+  "show": 24
+ },
+ "bss": 0,
+ "sources": {
+  "main.c": "6d5717b06b968afba9a0902e957ee09ebb04d22e",
+  "hooks.txt": "b84730645f93513213aa61230055bffeb1625436"
+ }
+}

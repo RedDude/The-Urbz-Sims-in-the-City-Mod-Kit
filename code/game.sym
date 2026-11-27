@@ -457,3 +457,42 @@ collectible_chance = 0x020C2820   # u8[5] percent: 60 50 40 30 20
 collectible_count  = 0x0214125C   # u8[5] how many you hold (objects_mgr+4), capped at 250
 trash_picked       = 0x02141B48   # u8 (game_state+0xA28): trash piles ever picked up; saved (0x0201DE88). Over 100: no trash spawns again
 artsie_trash_sold  = 0x0214126A   # u8 (game_state+0x14A): trash sold while goal (5,2) sub-goal 2 is shown; 100 = done (shop_input)
+
+# --- the Create-an-Urb questions (2026-11-27, mods/quiz-xizzles; docs/systems.md "The Create-an-Urb questions")
+quiz_draw          = 0x0201B2BC   # (): draws the question and its answers on the current screen
+quiz_draw_next     = 0x0201B750   # BL quiz_draw after a confirm
+quiz_draw_back     = 0x0201B834   # BL quiz_draw after Back
+quiz_draw_enter    = 0x0201BA60   # BL quiz_draw as the screen fades in
+quiz_cursor_call   = 0x0201B9A0   # BL sprite_palette after Up / Down moved the highlight
+quiz_question      = 0x02122FC4   # u32 0-5; +4 u8[6] the answer row chosen for each question
+quiz_table         = 0x020C274C   # 6 x 0x14: {u32 answer string[4] (0x2077 = none), u32 question string}
+quiz_xizzle_table  = 0x020C26FC   # u32[5][4]: Xizzle per answer row of questions 2-6 (question 1: 20 + row)
+layer_fill         = 0x020180FC   # (layer, x, y, w, h, map entry): fill a rectangle of a layer's map, in tiles
+
+# --- Create-a-Bod's rows and who the Sim likes (2026-11-27, mods/any-romance; docs/systems.md "Create-a-Bod's rows")
+cab_draw_row       = 0x02048DF8   # (row 0-7): a row's label (0 name, 1 gender .. 4 hair colour, 5 title, 6 name at the top, 7 message)
+cab_input          = 0x02048A74   # (): D-pad / turntable on Create-a-Bod: moves the row (screen_block+0x78) or changes its value
+cab_input_call     = 0x02049938   # its only call
+cab_row_call1      = 0x02048494   # the 11 calls of cab_draw_row
+cab_row_call2      = 0x02048A44
+cab_row_call3      = 0x020492C4
+cab_row_call4      = 0x020492CC
+cab_row_call5      = 0x020492D4
+cab_row_call6      = 0x020495A0
+cab_row_call7      = 0x020495A8
+cab_row_call8      = 0x0204983C
+cab_row_call9      = 0x02049908
+cab_row_call10     = 0x020499C0
+cab_row_call11     = 0x02049AFC
+cab_new_look_call  = 0x02049E68   # BL game_copy(player_look, default look, 10): only when Create-a-Bod starts a new Sim
+cab_text_layer     = 0x020C81C0   # u16: BG control of Create-a-Bod's text layer
+cab_panel_layer    = 0x020C81D0   # u16: BG control of its panel (the row boxes)
+cab_wheel_keys     = 0x02148F90   # u16: the turntable as keys (0x40 / 0x80)
+game_copy          = 0x0204E330   # (dst, src, len)
+key_step           = 0x0203AD90   # (u32 *v, min, max, wrap, keys): 0x40 down one, 0x80 up one
+pad_step           = 0x0203AE00   # (u32 *v, min, max, wrap, pad): Left / Right
+ui_sprite_update   = 0x0204E7B8   # (sprite): a UI sprite's per-frame function (+0x4C); +0x105 is its command (0x3B: go to slot +8)
+romance_flirt_call = 0x0208F3A8   # BL npc_sex in social_pick_options (compared with the player's sex)
+romance_bonus_call = 0x0207B0D4   # BL npc_sex in add_relationship (the other sex earns a point more)
+new_game_init_call1 = 0x0204BAF0  # the two calls of new_game_init in game_start
+new_game_init_call2 = 0x0204BB18

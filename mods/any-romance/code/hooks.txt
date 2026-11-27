@@ -1,11 +1,22 @@
-# Any Romance: Flirt and Kiss with anyone, whatever the sex (docs/systems.md "Chats").
-#
-# social_pick_options (0x0208F230) draws the chat's three choices at random. When it draws Flirt (0x43)
-# or Kiss (0x45) it reads the person's sex (npc_sex, record +0x27) and the player's (player_look+0):
-# if they are the same, the choice is thrown away and drawn again. People 36, 40, 43, 44, 53, 69 and 70
-# never get them (kept).
-u32 0x0208F3BC 0xE1A00000    # was 059D900C ldreq sb,[sp,#0xc] ("same sex: draw again") -> nop
+# Any Romance (docs/systems.md "Chats" and "Create-a-Bod's rows").
 
-# add_relationship (0x0207B074): with save flag 10 set, a gain with someone of the other sex earns
-# one point more. Make it count for everyone.
-u32 0x0207B0E0 0xE35100FF    # was E1510000 cmp r1,r0 -> cmp r1,#0xff (never equal: always the bonus)
+# Chats: the two places that compare the person's sex with the player's ask us instead.
+call romance_flirt_call ar_flirt_sex     # social_pick_options: Flirt / Kiss may come up?
+call romance_bonus_call ar_bonus_sex     # add_relationship: one point more?
+
+# Create-a-Bod: the 6th row. Every call that draws a row, and the one that moves between rows.
+call cab_row_call1  ar_cab_row
+call cab_row_call2  ar_cab_row
+call cab_row_call3  ar_cab_row
+call cab_row_call4  ar_cab_row
+call cab_row_call5  ar_cab_row
+call cab_row_call6  ar_cab_row
+call cab_row_call7  ar_cab_row
+call cab_row_call8  ar_cab_row
+call cab_row_call9  ar_cab_row
+call cab_row_call10 ar_cab_row
+call cab_row_call11 ar_cab_row
+call cab_input_call ar_cab_input
+call cab_new_look_call ar_new_look       # a new Sim: back to the default
+call new_game_init_call1 ar_new_game     # a new game keeps Create-a-Bod's choice
+call new_game_init_call2 ar_new_game

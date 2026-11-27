@@ -1373,3 +1373,26 @@ first goal (`verify/saves/lobby.sav`). Still open:
 - Risk: low. Flashcart loaders and emulators boot decrypted ROMs and don't check 0x6C; DeSmuME runs every proof.
   ROMs without code mods keep the secure area byte-identical. To do before a release: boot a code-mod build on a
   flashcart (or melonDS) once.
+
+## The Create-an-Urb questions
+
+Read from the code (capstone) and seen in DeSmuME (2026-11-27, mod `quiz-xizzles`, proof `quiz-xizzles`).
+
+- A top-screen state: update 0x0201BBC0 (by sub-screen: 0 fade in, 2 questions, 3/4 leave to the screen before /
+  after). `quiz_question` 0x02122FC4: u32 question 0-5, +4 u8[6] the row picked for each. The highlighted row is
+  the screen block's +0x78.
+- `quiz_draw` 0x0201B2BC writes the title, question and answers on the text layer (BG0, tile map 0x0600C800,
+  tiles from 0x06008000). Table 0x020C274C: 6 x {u32 answer string[4] (0x2077 = none), u32 question string};
+  question 3's second answer is string 51 (perfume) for a female Urb. Answers sit at y 72 / 94 / 116 / 138.
+  Text tiles from 0x15F up are the answers'; 0x110-0x14F are free here (used by the mod).
+- Up / Down only move a sprite (call at 0x0201B9A0); confirm and Back call `quiz_draw` again (also on the last
+  confirm).
+- Xizzle per answer: question 1 gives Xizzle 20 + row (Quick as a Flash, Off the Grid, Genial Behavior, Night
+  Owl; Rep group = row: Streeties, Nerdies, Richies, Artsies); questions 2-6 read `quiz_xizzle_table`
+  0x020C26FC (u32[5][4]): {0, 2, 8} {5, 1, 9} {4, 6, 10} {15, 11, 12} {13, 14}. 24 + gender is added too
+  (Skater Dude / $ale $iren). Code at 0x0201B1B0; bits in the array at 0x02141238.
+- Xizzle n: name = string 1151 + n, description = string 1177 + n.
+- Proven in a run (one set of answers): bits 22, 8, 9, 10, 12, 14, 24 after picking cash, fence, bling, skate
+  park, sharp as ice, cash, as a male Urb.
+- `layer_fill` 0x020180FC (layer, x, y, w, h, entry) clears a tile rectangle; `text_draw` returns the next free
+  tile.

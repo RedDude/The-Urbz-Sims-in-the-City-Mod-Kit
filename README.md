@@ -10,6 +10,7 @@ More mods for the fan-made ROM hack of *The Urbz: Sims in the City* for the Nint
 | **Friendly Topics** | Every chat shows at least one topic the person likes, so you don't have to keep tapping FRIENDLY STUFF. [More](mods/friendly-topics/README.md). |
 | **Moving Crate** | The moving crate stays in your home for good: store things from Pockets in it and move it around. [More](mods/moving-crate/README.md). |
 | **Quick Start** | Skips the logos and title menu and goes straight into your saved game (hold SELECT at start for the title screen). [More](mods/quick-start/README.md). |
+| **Quiz Xizzles** | In Create-an-Urb's questions, shows what the highlighted answer's Xizzle does. [More](mods/quiz-xizzles/README.md). |
 | **Walk Style** | Choose how your Sim walks: the normal walk or a Rep group's (Streetie, Nerdie, Richie, Artsie). [More](mods/walk-style/README.md). |
 
 What each one does in detail: [docs/playing.md](docs/playing.md).

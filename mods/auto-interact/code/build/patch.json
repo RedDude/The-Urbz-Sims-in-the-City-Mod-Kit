@@ -1,0 +1,14 @@
+{
+ "relocs": [
+  292
+ ],
+ "symbols": {
+  "auto_interact": 300,
+  "auto_interact_open": 0
+ },
+ "bss": 0,
+ "sources": {
+  "main.c": "4f498bb243682c12227410f1c6c55cd134f2f72e",
+  "hooks.txt": "be4277e47e5bb2975f293ffb4501962c855253d8"
+ }
+}

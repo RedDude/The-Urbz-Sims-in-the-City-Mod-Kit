@@ -1,0 +1,9 @@
+{
+  "name": "quiz-xizzles",
+  "title": "Quiz Xizzles",
+  "version": "1.0",
+  "author": "Urbz DX",
+  "description": "In Create-an-Urb's questions, shows under the answers what the Xizzle of the highlighted answer does, so you know what each choice gives before you pick it.",
+  "toggle": true,
+  "default": true
+}
