@@ -61,6 +61,9 @@ static const menu_t *menus[N_MENUS];
 static menu_t options4, mods_menu, info_menu;
 static char labels[8][28];
 static char lines[INFO_LINES][32];
+static u8 line_dim[INFO_LINES];                      /* mod_page_t.dim when each line was printed */
+static char info_title[32];                          /* mod_page_t.title ("" = the mod's name) */
+#define DIM_COLOUR 10             /* text_font's colour is added to the font's pixels: 11, 12 of the menu = greys */
 static int n_lines;
 static struct { u8 kind, mod; } items[8];
 static int page, info_mod;
@@ -232,6 +235,7 @@ static void page_print(mod_page_t *p, const char *s)
         n++;
     }
     lines[k][n] = 0;
+    line_dim[k] = p->dim != 0;
     if (k >= n_lines)
         n_lines = k + 1;
 }
@@ -278,8 +282,15 @@ static void build_info_page(int mod)
             n++;
         }
         lines[INFO_LINES - 1][n] = 0;
+        line_dim[INFO_LINES - 1] = 0;
         n_lines = INFO_LINES;
     }
+    int k = 0;
+    while (p.title && k < 31 && p.title[k]) {
+        info_title[k] = p.title[k];
+        k++;
+    }
+    info_title[k] = 0;
     if (n_icons && n_lines > INFO_LINES - 1)         /* the 5th line's text tiles hold the pictures' labels */
         n_lines = INFO_LINES - 1;
     info_menu.count = 1 + n_icons;                   /* Back and the pictures; the lines are drawn below */
@@ -309,15 +320,25 @@ static void redraw_info(void)
    keys_down, and the page is drawn again only if its text changed. */
 static void page_keys(u16 keys)
 {
-    char was[INFO_LINES][32];
+    char was[INFO_LINES][32], was_title[32];
+    u8 was_dim[INFO_LINES];
     int n_was = n_lines;
-    for (int k = 0; k < INFO_LINES; k++)
+    for (int k = 0; k < INFO_LINES; k++) {
+        was_dim[k] = line_dim[k];
         for (int c = 0; c < 32; c++)
             was[k][c] = lines[k][c];
+    }
+    for (int c = 0; c < 32; c++)
+        was_title[c] = info_title[c];
     info_keys = keys & (KEY_R | KEY_L);
     build_info_page(info_mod);
     info_keys = 0;
     int same = n_lines == n_was;
+    for (int c = 0; same && c < 32 && (was_title[c] || info_title[c]); c++)
+        same = was_title[c] == info_title[c];
+    for (int k = 0; same && k < n_lines; k++)
+        if (was_dim[k] != line_dim[k])
+            same = 0;
     for (int k = 0; same && k < n_lines; k++)
         for (int c = 0; c < 32 && (was[k][c] || lines[k][c]); c++)
             if (was[k][c] != lines[k][c]) {
@@ -380,12 +401,10 @@ void core_menu_text(void)
     } else if (idx == MENU_INFO) {
         char nm[16];
         text_font(3, 0, -1);
-        text_draw(1, 128, 8, mod_name(info_mod, nm), 1);
+        if (info_title[0])
+            fit(info_title);
+        text_draw(1, 128, 8, info_title[0] ? info_title : mod_name(info_mod, nm), 1);
         text_font(1, 0, -1);
-        for (int k = 0; k < n_lines; k++) {
-            fit(lines[k]);
-            text_draw(0x51 + 0x28 * k, 20, 28 + 16 * k, lines[k], 0);
-        }
         for (int i = 0; i < n_icons; i++) {          /* the pictures: their own records instead of the menu's */
             if (menu_sprites[1 + i]) {
                 set_palette_row(menu_sprites[1 + i], 8 + i);   /* first: the record's palette loads into this row */
@@ -398,6 +417,14 @@ void core_menu_text(void)
                 text_draw(0x51 + 0x28 * 4 + 20 * i, icons[i].x, icons[i].y + 18, icons[i].label, 1);
             }
         }
+        /* The lines last: the game's empty labels under the pictures point the cells there at lines 1-3's tiles,
+           and a picture's label drawn after the lines took their pixels with it (a stray letter in it). */
+        for (int k = 0; k < n_lines; k++) {
+            text_font(1, line_dim[k] ? DIM_COLOUR : 0, -1);
+            fit(lines[k]);
+            text_draw(0x51 + 0x28 * k, 20, 28 + 16 * k, lines[k], 0);
+        }
+        text_font(1, 0, -1);
         if (info_sel >= 0 && menu_sprites[1 + n_icons]) {   /* the selection frame, over its picture */
             set_palette_row(menu_sprites[1 + n_icons], SEL_ROW);
             entity_records(menu_sprites[1 + n_icons], ui_sprites + 16 * SEL_SPRITE);

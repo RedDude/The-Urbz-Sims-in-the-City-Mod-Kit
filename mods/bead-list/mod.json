@@ -1,0 +1,8 @@
+{
+  "name": "bead-list",
+  "title": "Bead List",
+  "version": "1.0",
+  "author": "Urbz DX",
+  "description": "A list of the Xizzle Beads hidden around the city, in the game: Options > Mods > Bead List. It shows the ones you found and how many there are (found / all). Tap the Beads picture to show every hiding place, with the ones not found yet in grey. It reads the game's own record, so Beads you found before adding the mod are listed too.",
+  "toggle": false
+}

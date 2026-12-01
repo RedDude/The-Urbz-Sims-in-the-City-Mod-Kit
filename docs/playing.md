@@ -109,6 +109,12 @@ Details: [`mods/moving-crate/README.md`](../mods/moving-crate/README.md).
 Keeps your Sim's needs full (never hungry, tired or passing out) while it's ON: handy for exploring. Switch it
 in the game: Options > Mods > Max Needs. It starts OFF; turn it on when you want it.
 
+### Bead List (`modsead-list`)
+
+Options > Mods > Bead List: the hidden Xizzle Beads you found, and how many there are (25). Tap the Beads picture
+to list every hiding place, the ones not found in grey; tap the map (or R / L) for the next page. All places:
+[mods/bead-list/README.md](../mods/bead-list/README.md).
+
 ## Mixing mods and saves
 
 A save keeps what mods added (a placed Dog Basket, Pet Treats in Pockets). Loaded in a build without that mod,

@@ -81,6 +81,9 @@ struct mod_page {
     void (*icon)(mod_page_t *page, int sprite, int x, int y, const char *label);
     int tapped;                  /* the picture tapped (0 = the first icon() call), or -1 */
     int selected;                /* set it to a picture to draw the game's selection frame on it (-1: none) */
+    /* Grey lines and an own title (2026-11-27). */
+    int dim;                     /* nonzero: the lines printed from now on are drawn grey */
+    const char *title;           /* set it to head the page with this instead of the mod's name (about 150 px) */
 };
 enum { KEY_A = 1, KEY_B = 2, KEY_SELECT = 4, KEY_START = 8, KEY_RIGHT = 16, KEY_LEFT = 32,
        KEY_UP = 64, KEY_DOWN = 128, KEY_R = 256, KEY_L = 512 };

@@ -1,0 +1,1 @@
+call menu_redraw+0x130 probe_text   # (BL menu_draw_text) runs while the bottom screen's menu is built

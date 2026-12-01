@@ -126,6 +126,9 @@ rent_sign_dialog   = 0x020463A8   # Yes: pay the deposit, move_home, weekly bill
 subgoal_set_done   = 0x020545A0   # (m, g, s) (I: from the rent dialog's call (0, 5, 2))
 home_areas         = 0x020C812C   # 8-byte rows, 3 area bytes each
 extra_lots         = 0x020C8110   # u8[11] areas, each usable when unlocked (FUN_02046878)
+extra_lot_unlocked = 0x02046878   # (home_lot, i): is extra lot i unlocked
+fit_test           = 0x020852F0   # (map, ghost entity, 1): carry mode's "does it fit here" (yellow/red tile); 1 = fits
+tile_flags         = 0x02084CD4   # (map, &u8 xy): low 4 bits of a tile's flags: 1 floor you may build on, 2/3 edge, 0x10 a person
 
 # --- stats, jobs
 add_stat           = 0x02035350   # u32 add_stat(int kind, int delta): 0/1 = u16 counters at 0x02141B88/0x02141B86, 2 = money (max 999,999; refreshes the HUD)
@@ -496,3 +499,9 @@ romance_flirt_call = 0x0208F3A8   # BL npc_sex in social_pick_options (compared 
 romance_bonus_call = 0x0207B0D4   # BL npc_sex in add_relationship (the other sex earns a point more)
 new_game_init_call1 = 0x0204BAF0  # the two calls of new_game_init in game_start
 new_game_init_call2 = 0x0204BB18
+
+# --- hidden Beads and other search spots (docs/systems.md "Hidden Beads")
+search_spot_create = 0x020827DC   # area record type 26 {.., s16 x, s16 y, u16 object (+8, 0x184 none), u8 spot (+0xA), u8 w, u8 h, u8 facing, u8 bead (+0xE: 1 = a Bead), u8 lot (+0xF, 5 none), u8 money (+0x10), ..}: not made when the spot is found
+search_spot_award  = 0x020823EC   # (spot entity): gives the Bead / key / money / object, then sets the spot's bit
+beads_add          = 0x020B29E8   # (0x02141234, n): add Beads
+spot_found_bits    = 0x02141B5C   # u32[2] (game_state+0xA3C): bit n = search spot n has been searched; in the game's save

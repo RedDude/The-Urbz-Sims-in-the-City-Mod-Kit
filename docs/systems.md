@@ -251,6 +251,39 @@ Rendering verified pixel-identical to the emulator (EA logo, asset 10747).
 - Object upgrades: table 0x020C25BC, [category][4 levels] x 12 bytes (s16 price first);
   `buy_upgrade` (0x02018DAC) pays the price and refunds half the old level's.
 
+## Hidden Beads and search spots (2026-11-27, `mods/bead-list`, proof `bead-list`; Ghidra 12.2 decompile)
+
+- A **search spot** is area record type 26: `{u16 26, u16, s16 x, s16 y, u16 object (+8; 0x184 = none), u8 spot
+  (+0xA), u8 w, u8 h, u8 facing, u8 bead (+0xE), u8 lot (+0xF; 5 = none), u8 money (+0x10), u8 group to show (+0x11),
+  u8 group to hide (+0x12), ..}`. It is an unseen entity (`search_spot_create` 0x020827DC); A in front of it plays
+  the search (player animation 0x17, 30 ticks), then `search_spot_award` 0x020823EC gives, in this order: a Bead if
+  +0xE is 1 (`beads_add` 0x020B29E8 on 0x02141234); else the lot/key thing of +0xF if it isn't 5; else +0x10
+  Simoleons; else the object of +8; else nothing.
+- **Found spots:** `spot_found_bits` 0x02141B5C (u32[2] = game_state+0xA3C): bit n = spot number n. Set when the
+  award succeeds (not when Pockets are full); a found spot is not created again. Kept by the game's own save
+  (proven: save, power off, load; and the owner's save lists the spots searched in it).
+- **There are 25 hidden Beads** (+0xE = 1), all in section 0, group 0, so always there. Spot 39 is one Bead in two
+  places (The Crater 7 and Planet of Apes 10). Spot: area (x, y), what is drawn there:
+  18 Bayou 1 (1032,107) tire by the dark tree; 22 Cemetery 3 (873,343) headstone; 23 Hayseed's Farm 6 (415,144)
+  flowers; 27 Paradise Island 9 (790,172) bush; 28 Farmer's Market 13 (1041,205) bushes by the museum; 29 Twin's
+  River Bed 18 (96,142) trees by the grill; 30 Urbania Park 19 (1234,781) school bus tire; 33 Captain's Quarters 26
+  (303,481) bed; 34 Coffee Shop 34 (189,101) plant; 36 Urbania Park 19 (1055,377) bushes; 37 Secret Lab 58
+  (455,206) right of the cage; 38 Glasstown 4 (950,470) trash can; 39 (504,304) / (32,149) Crater ship / ape statue;
+  40 Tower Lobby 66 (578,322) plant; 41 University 77 (352,263) big desk; 42 Magic Lamp 44 (350,346) gold pots; 43
+  Slice O' Life Pizza 51 (271,216) coat rack; 44 Streetball Court 0 (494,314) lowest vent; 45 Bayou 1 (270,557)
+  bushes by the way to the Mausoleum; 46 Salty's Riverboat 12 (336,557) foot of the ramp; 47 Crawfish Shack 35
+  (587,363) trash; 48 Hospital 41 (281,413) plant; 49 Moon Base 46 (46,345) rock; 50 Waters' Gym 64 (314,330)
+  lockers; 51 Carnival 2 (955,441) wagon.
+- Proven in DeSmuME: spot 46 searched with A ("You found an object: Xizzle Beads!", bit 46 set). The others: read
+  from the area data and looked at in screenshots, not searched one by one. Not seen in melonDS.
+- Other Beads: the chat gift (0x0208BA40, "Beads given" below); a third caller of `beads_add` (0x020B3A70, adds
+  253; not looked into).
+- **Grey menu text:** `text_font(font, colour, -1)`'s colour is added to the font's pixel values: on the
+  bottom-screen menus 0 = yellow, 10 = grey (`DIM_COLOUR` in code/core/page.c, `mod_page_t.dim`).
+- A menu button's empty label still points screen cells at its own text tiles: text drawn there later composes
+  over whatever those tiles hold by then. The core draws a page's picture labels before its lines for this reason.
+  A touch hits a button within 16 px of its x, y (`menu_hit_test` 0x0206FBF4).
+
 ## Collectibles and the trash bug (2026-11-22, Ghidra 12.2 decompile; proofs `fix-trash`, `fix-trash-sold`)
 
 - Five collectibles lie around the streets: 0 Pile of Trash, 1 Aluminum Cans, 2 License Plate, 3 Nuclear Fuel Rods,
@@ -852,6 +885,18 @@ From the decompile (Ghidra 11, research/README.md) and emulator runs; proof `npc
   item is held, the D-pad walks, a tile in front shows red (blocked) or yellow (free); A places (input bit 1),
   L/R rotate (0x200/0x100; from the code), B cancels. Placed there, the Chicken leaves Pockets and a few
   seconds later walks around as critter kind 1.
+- **The Magic Lamp as a home (2026-12-01, proof `magic-lamp-room`, mod `mods/magic-lamp-room`).** Two things stop
+  placing in a non-home area. (1) `is_home_area` (see above): the mod replaces it (`jump`) with a copy that also
+  says yes for area 44. Then double-tap enters carry mode, but the tile in front is red everywhere. (2) Carry
+  mode's fit test `fit_test` 0x020852F0 reads each tile's flags from the area's tile table (`tile_flags`
+  0x02084CD4 low 4 bits, 0x02084EAC the rest): a hash of 6-byte cells `{u16 flags, u16 next, u8 x, u8 y}` (buckets
+  at `[table]`, overflow at `[table+4]`, size from byte +0xA: 0x100 << n; the table pointer is `[0x02144918]`
+  while carrying). A home's floor is written into it at load as flag 1 (area 68: 252 cells of 1, edges 2/3),
+  people are 0x10; the Lamp has only people and objects, so every empty tile counts as blocked. The mod's
+  `call` hooks on the six `tile_flags` calls in the fit test let an empty tile read as floor (1) in area 44 only.
+  Seen: a Country Class Chair placed in the Lamp room, still there after the street and back. Not checked:
+  saving and loading with it, a tile just outside a wall (the ghost is one tile in front of you, so at most one
+  tile past the edge), moving house (`pack_home` is by home lot, so the Lamp's things stay).
 - **Seven tables are indexed by object number** (found 2026-10-04): text and info (386 rows, objects
   0-385), and five that only cover the 253 placeable objects (0-252; 253+ are Pockets items: food, gifts,
   quest things): class 0x020EAF84 (0x24), `object_shapes` 0x020E6954 (u32, footprint data),
