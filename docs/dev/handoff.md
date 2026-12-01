@@ -240,6 +240,12 @@ Players choose mods on the PC (manager) and switch them on/off in the game (Opti
   passes. Enabled in `mods.json`; `build/Urbz DX.nds` not rebuilt (another session was working on any-romance).
   Not checked: female Urb, melonDS, the Mods page switch. The owner's list gave Genial Behavior with "Artsie" and
   Night Owl with "Rich"; in the game, cash = Richies + Genial Behavior, rhymes = Artsies + Night Owl.
+- **2026-11-27, Bead List:** new mod `mods/bead-list` (owner: a list of the hidden Beads in the mod menu; found
+  only by default with found/all, an option to show all with the unfound greyed). The game has 25 hidden Beads
+  (docs/systems.md "Hidden Beads and search spots"); the mod reads the game's found bits. Core: `mod_page_t.dim`
+  (grey lines) and `.title`; picture labels are now drawn before the lines (stray letters). Proofs `bead-list`,
+  `walk-style` pass. Not checked: melonDS, each place searched one by one. Seen, not fixed: Walk Style's text line
+  sits under its pictures (same with the old core).
 - **Jonathan:** set up `sources.json`, run the gallery, pick furniture (and pets); test on the Thor.
 - Pet rough edges done 2026-10-07 (draw order, plain message boxes, saves without the mod, A near a townsperson: docs/dev/plan-phase10.md).
 - Pets test-play fixes 2026-10-09 (Jonathan: "perfect pets and npc-life", pets first; he chose all 9 fixes, a treat a

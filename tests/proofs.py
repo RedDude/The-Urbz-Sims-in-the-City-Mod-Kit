@@ -3679,6 +3679,28 @@ def V_run(j):
 CRATE_READS = ['0x02141328:2', '0x02141730:12', '0x02141338:1', '0x0214188C:12', '0x02141FEC:4', '0x02141230:2']
 
 
+def p_magic_lamp_room():
+    """Magic Lamp Room (mods/magic-lamp-room): the genie's room (area 44) counts as a home. A Country Class Chair (136)
+    in Pockets, double-tap, walk, A: with the mod it is placed (Pockets 2 -> 1, one chair entity in the room), without
+    it the game says "You cannot place this item here!" (Pockets stay 2, no chair). Then the street (area 0) and back:
+    the chair is still there (the game packs it into its store and respawns it). Shots: verify/evidence (placed, back)."""
+    mod = os.path.join(KIT, 'mods', 'magic-lamp-room')
+    res = {}
+
+    def chairs(heap):
+        return [k for k in range(0, len(heap) - 0x148, 4)
+                if struct.unpack_from('<HH', heap, k + 8) == (5, 136) and struct.unpack_from('<H', heap, k + 0x146)[0] == 136]
+    for name, mods in (('with', [mod]), ('without', [])):
+        rom = build('magic-lamp-' + name, mods)[0]
+        extra = _area_goto(0) + _area_goto(44)
+        r = ram(rom, 10, '0x02141338:4', '0x02141FEC:4', HEAP_SCAN, pokes=pocket_pokes(136),
+                script=place_script(extra), start=['--city', '--goto', '44'])
+        res[name] = (r['0x02141338:4'][0], struct.unpack('<I', bytes(r['0x02141FEC:4'][:4]))[0], len(chairs(r[HEAP_SCAN])))
+    ok = res['with'] == (1, 44, 1) and res['without'] == (2, 44, 0)
+    return ok, ('(Pockets, area, chairs in the room after the street and back) with the mod %s, without %s '
+                '(Pockets were 2)') % (res['with'], res['without'])
+
+
 def p_moving_crate():
     """Moving Crate (mods/moving-crate): the crate stays, holds your things and can be moved. From the apartment save
     (just moved into the Small Brownstone, crate empty), real buttons and touches: (1) a chair in Pockets, A at the
@@ -3948,6 +3970,97 @@ def p_any_romance():
                       'build/proofs/any-romance*.png' % (len(cases), seen)) if not errs else '; '.join(errs[:8])
 
 
+# ---- Bead List (2026-11-27) --------------------------------------------------------------------------------
+BEAD_MAGIC = 0x44414542                        # 'BEAD': mods/bead-list/code/main.c
+SPOT_BITS = '0x02141B5C:8'                     # spot_found_bits
+
+
+def _hidden_bead_spots():
+    """{search spot number: [areas]} of every area record of type 26 that gives a Bead (+0x0E = 1), from the game."""
+    import urbz_anims as A
+    arm9, out = A.arm9(), {}
+    for area in range(80):
+        d = A.asset(struct.unpack_from('<I', arm9, 0x020C87E0 + area * 0x14 + 8 - 0x02000000)[0] - 1)
+        H = struct.unpack_from('<H', d, 0)[0]
+        for s in range(d[H]):
+            so = struct.unpack_from('<H', d, H + 8 + 8 * s)[0]
+            for k in range(struct.unpack_from('<H', d, so + 8)[0]):
+                go = so + 8 + struct.unpack_from('<H', d, so + 10 + 2 * k)[0]
+                n = struct.unpack_from('<H', d, go)[0]
+                p = (go + 2 + n + 3) & ~3
+                for size in d[go + 2:go + 2 + n]:
+                    if struct.unpack_from('<H', d, p)[0] == 26 and d[p + 0x0E] == 1:
+                        out.setdefault(d[p + 0x0A], []).append(area)
+                    p += size
+    return out
+
+
+def p_bead_list():
+    """Bead List (mods/bead-list). Its table holds exactly the game's hidden Beads (every type-26 record with the
+    Bead byte). Then with real inputs: on Salty's Riverboat (the area loaded with the harness' pokes, the Sim put
+    at the ramp) A searches it: search spot 46's bit is set. Options > Mods > Bead List: 1 found, one page; a tap
+    on the Beads shows all (7 pages), page 3 has the ramp in yellow and the rest in grey. Save, power off, load:
+    still found and the "All" view kept. build/proofs/bead-list-*.png."""
+    from PIL import Image
+    src = open(os.path.join(KIT, 'mods', 'bead-list', 'code', 'main.c'), encoding='utf-8').read()
+    table = [int(v) for v in re.findall(r'\{ (\d+), "', src)]
+    spots = _hidden_bead_spots()
+    same = sorted(table) == sorted(spots)
+    rom = build('bead-list', [os.path.join(KIT, 'mods', 'bead-list')])[0]
+    work = tempfile.mkdtemp(prefix='urbz-proof-')
+
+    def script(name, steps):
+        p = os.path.join(work, name + '.json')
+        json.dump(steps, open(p, 'w'))
+        return p
+
+    arrive = [['press', 'B', 4], ['wait', 60]] + _area_goto(12) + [['press', 'B', 4], ['wait', 60]]
+    r = ram(rom, 1, WORLD, '0x02121AF0:4', script=script('arrive', arrive), start=('--from', 'lobby'))
+    world, e = r[WORLD], struct.unpack('<I', r['0x02121AF0:4'])[0]
+    while e and struct.unpack_from('<H', world, e + 8 - 0x02100000)[0] != 0:
+        e = struct.unpack_from('<I', world, e - 0x02100000)[0]
+    pos = struct.pack('<iiii', 345 << 16, 563 << 16, 345 << 16, 563 << 16).hex()
+    search = [['poke', '0x%08X=%s' % (e + 0x18, pos)], ['poke', '0x%08X=00' % (e + 0x12)], ['wait', 60],
+              ['press', 'A', 6], ['wait', 135], ['shot', 'got'], ['press', 'A', 6], ['wait', 60],
+              ['press', 'B', 6], ['wait', 60]]
+    open_page = [['touch', 128, 180, 8], ['wait', 60], ['touch', 61, 120, 8], ['wait', 60],
+                 ['touch', 64, 28, 8], ['wait', 60]]
+    beads, nxt = ['touch', 40, 114, 8], ['touch', 100, 114, 8]
+    view = open_page + [['shot', 'found'], beads, ['wait', 40], nxt, ['wait', 40], nxt, ['wait', 40], ['shot', 'all3']]
+    _, addr = find_magic(rom, 1, BEAD_MAGIC, 8)
+    mine = '0x%08X:8' % addr
+    # run 1: search, look at the page, leave it, save
+    sav = play_export(rom, 'bead-list', ['--from', 'lobby'], script(
+        'save', arrive + search + open_page + [beads, ['wait', 40], ['touch', 226, 120, 8], ['wait', 60]]
+        + json.load(open(SAVEGAME))))
+    r = ram(rom, 1, SPOT_BITS, mine, script=script('look', arrive + search + view), start=('--from', 'lobby'))
+    bits = struct.unpack('<Q', r[SPOT_BITS])[0]
+    all_view = list(r[mine][4:8])
+    r1 = ram(rom, 1, mine, script=script('look1', arrive + search + open_page), start=('--from', 'lobby'))
+    found_view = list(r1[mine][4:8])
+    # the page's colours: line 3 (the ramp) yellow, line 1 grey
+    ev = _ram_run(rom, sav, json.load(open(LOADGAME)) + [['press', 'B', 6], ['wait', 60]] + open_page
+                  + [['shot', 'loaded'], nxt, ['wait', 40], nxt, ['wait', 40], ['shot', 'page3']], SPOT_BITS, mine)
+    vals, folder = ev
+    kept = struct.unpack('<Q', vals[SPOT_BITS])[0]
+    loaded_view = list(vals[mine][4:8])
+    _shot(folder, 'page3', 'bead-list-all.png')
+    img = Image.open(os.path.join(OUT, 'bead-list-all.png')).convert('RGB')
+
+    def colours(line):
+        crop = img.crop((20, 192 + 28 + 16 * line, 180, 192 + 28 + 16 * line + 12))
+        px = [crop.getpixel((x, y)) for y in range(crop.height) for x in range(crop.width)]
+        return (sum(1 for r_, g, b in px if r_ > 200 and g > 200 and b < 90),
+                sum(1 for r_, g, b in px if 110 < r_ < 190 and b > r_ + 15 and b > g + 15))
+
+    grey, ramp = colours(0), colours(2)
+    ok = (same and bits == 1 << 46 and found_view == [0, 0, 1, 1] and all_view == [1, 2, 1, 7] and kept == bits
+          and loaded_view == [1, 2, 1, 7] and grey[0] == 0 and grey[1] > 20 and ramp[0] > 20)
+    return ok, ('table = every hidden Bead of the game (%d): %s; bits after A at the ramp %x; page (all, page, found, pages) '
+                'found %s, all %s, after save + load %s (bits %x); yellow/grey pixels: a missing line %s, the ramp %s' % (
+                    len(spots), same, bits, found_view, all_view, loaded_view, kept, grey, ramp))
+
+
 PROOFS = [('vanilla', p_vanilla), ('clock-speed', p_clock_speed), ('hooks-wrap-call', p_hooks_wrap_call),
           ('hooks-thumb', p_hooks_thumb), ('hooks-jump', p_hooks_jump), ('relayout', p_relayout),
           ('needs-decay', p_needs_decay), ('action-effect', p_action_effect), ('lz77', p_lz77_repack),
@@ -3964,7 +4077,7 @@ PROOFS = [('vanilla', p_vanilla), ('clock-speed', p_clock_speed), ('hooks-wrap-c
           ('pets-beds', p_pets_beds), ('pets-move', p_pets_move), ('pets-page', p_pets_page),
           ('strays-appear', p_strays_appear), ('strays-trust', p_strays_trust), ('pets-stall', p_pets_stall), ('pets-colours', p_pets_colours), ('pets-night', p_pets_night), ('pets-come-back', p_pets_come_back), ('pets-not-yours', p_pets_not_yours), ('pets-play', p_pets_play),
           ('melonds', p_melonds), ('pets-gate', p_pets_gate), ('pets-gate2', p_pets_gate2),
-          ('npc-seat-turns', p_npc_seat_turns), ('npc-look', p_npc_look), ('npc-poses', p_npc_poses), ('npc-pose-gallery', p_npc_pose_gallery), ('npc-new-seats', p_npc_new_seats), ('npc-testplay', p_npc_testplay), ('furniture-quality', p_furniture_quality), ('furniture-actions', p_furniture_actions), ('furniture-melonds', p_furniture_melonds), ('phone-screen', p_phone_screen), ('cellphone', p_cellphone), ('cellphone-alone', p_cellphone_alone), ('pay-phone', p_pay_phone), ('auto-interact', p_auto_interact),('max-needs', p_max_needs), ('fix-stuck-leaving', p_fix_stuck_leaving), ('fix-trash', p_fix_trash), ('fix-trash-sold', p_fix_trash_sold), ('fix-trash-goal', p_fix_trash_goal), ('urbz-rom-only', p_urbz_rom_only), ('save-without-mod', p_save_without_mod), ('game-intact', p_game_intact), ('walk-style', p_walk_style), ('friendly-topics', p_friendly_topics), ('better-chat', p_better_chat), ('better-chat-four', p_better_chat_four), ('quick-start', p_quick_start), ('quiz-xizzles', p_quiz_xizzles), ('moving-crate', p_moving_crate), ('any-romance', p_any_romance)]
+          ('npc-seat-turns', p_npc_seat_turns), ('npc-look', p_npc_look), ('npc-poses', p_npc_poses), ('npc-pose-gallery', p_npc_pose_gallery), ('npc-new-seats', p_npc_new_seats), ('npc-testplay', p_npc_testplay), ('furniture-quality', p_furniture_quality), ('furniture-actions', p_furniture_actions), ('furniture-melonds', p_furniture_melonds), ('phone-screen', p_phone_screen), ('cellphone', p_cellphone), ('cellphone-alone', p_cellphone_alone), ('pay-phone', p_pay_phone), ('auto-interact', p_auto_interact),('max-needs', p_max_needs), ('fix-stuck-leaving', p_fix_stuck_leaving), ('fix-trash', p_fix_trash), ('fix-trash-sold', p_fix_trash_sold), ('fix-trash-goal', p_fix_trash_goal), ('urbz-rom-only', p_urbz_rom_only), ('save-without-mod', p_save_without_mod), ('game-intact', p_game_intact), ('walk-style', p_walk_style), ('friendly-topics', p_friendly_topics), ('better-chat', p_better_chat), ('better-chat-four', p_better_chat_four), ('quick-start', p_quick_start), ('quiz-xizzles', p_quiz_xizzles), ('moving-crate', p_moving_crate), ('any-romance', p_any_romance), ('bead-list', p_bead_list), ('magic-lamp-room', p_magic_lamp_room)]
 
 
 def main(argv):
