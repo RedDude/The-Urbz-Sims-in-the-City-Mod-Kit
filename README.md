@@ -4,7 +4,7 @@ More mods for the fan-made ROM hack of *The Urbz: Sims in the City* for the Nint
 | Mod | What it does |
 |---|---|
 | **Phone** | Call Friend and Invite a Friend Over open a touch screen that looks like Pockets, with a face for each person you know (14 a page).
-| **Cellphone** | A Cellphone button in Urb Info: use the phone from anywhere, with the same choices as a phone. U[More](mods/cellphone/README.md). |
+| **Cellphone** | A Cellphone button in Urb Info: like GBA The sims 2, use the phone from anywhere, with the same choices as a phone. [More](mods/cellphone/README.md). |
 | **Auto Interact** | Press A at an object with only one thing to do and your Sim does it straight away, with no question box. [More](mods/auto-interact/README.md). |
 | **Any Romance** | Flirt and Kiss can come up with anyone, whatever your Sim's sex and theirs. |
 | **Friendly Topics** | Every chat shows at least one topic the person likes, so you don't have to keep tapping FRIENDLY STUFF. [More](mods/friendly-topics/README.md). |
